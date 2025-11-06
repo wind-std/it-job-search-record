@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT岗位求职记录系统 - 首页</title>
+    <!-- 移除Chart.js依赖，直接显示统计数据 -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1890ff, #36cfc9);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .about-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        
+        .about-btn:hover {
+            background-color: white;
+            color: #1890ff;
+            transform: scale(1.05);
+        }
+        
+        .stats-container {
+            padding: 30px;
+        }
+        
+        .stats-section {
+            margin-bottom: 30px;
+        }
+        
+        .stats-title {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 400;
+            border-bottom: 3px solid #1890ff;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .charts-row {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .chart-container {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container h3 {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        
+        canvas {
+            max-width: 100%;
+            height: auto !important;
+        }
+        
+        .action-section {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .manage-btn {
+            background: linear-gradient(135deg, #52c41a, #73d13d);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(82, 196, 26, 0.3);
+        }
+        
+        .manage-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(82, 196, 26, 0.4);
+        }
+        
+        .footer {
+            background-color: #f0f2f5;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 关于模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-content h2 {
+            color: #1890ff;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .modal-content p {
+            margin: 10px 0;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .modal-content .close {
+            background: #ff4d4f;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-content .close:hover {
+            background: #ff7875;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .charts-row {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .chart-container {
+                width: 100%;
+            }
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            color: #1890ff;
+            font-size: 18px;
+        }
+        
+        .loading::after {
+            content: '';
+            width: 30px;
+            height: 30px;
+            margin-left: 10px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1890ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-data {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+            font-size: 18px;
+        }
+        
+        /* 统计表格样式 */
+        .stats-container {
+            min-height: 300px;
+        }
+        
+        .stats-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+        
+        .stats-table table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-table th,
+        .stats-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .stats-table th {
+            background-color: #f0f2f5;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .stats-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .stats-table tr:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>IT岗位求职记录系统</h1>
+            <p>数据可视化分析与管理平台</p>
+            <button class="about-btn" onclick="openAboutModal()">关于</button>
+        </div>
+        
+        <div class="stats-container">
+            <h2 class="stats-title">数据统计分析</h2>
+            
+            <div class="charts-row">
+                <!-- 企业名称统计图 -->
+                <div class="chart-container">
+                    <h3>企业分布统计</h3>
+                    <div id="companyChartContainer" class="loading">加载中</div>
+                    <canvas id="companyChart" style="display: none;"></canvas>
+                </div>
+                
+                <!-- 岗位名称统计图 -->
+                <div class="chart-container">
+                    <h3>岗位分布统计</h3>
+                    <div id="jobChartContainer" class="loading">加载中</div>
+                    <canvas id="jobChart" style="display: none;"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-section">
+            <button class="manage-btn" onclick="goToJobManagement()">进入岗位管理</button>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 IT岗位求职记录系统 | 数据可视化分析平台</p>
+        </div>
+    </div>
+    
+    <!-- 关于模态框 -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <h2>关于系统</h2>
+            <p>IT岗位求职记录系统 v1.0</p>
+            <p>这是一个用于管理和分析IT岗位求职信息的综合平台，提供数据可视化和便捷的管理功能。</p>
+            <p>开发者：翟硕林20234334</p>
+
+            <button class="close" onclick="closeAboutModal()">关闭</button>
+        </div>
+    </div>
+    
+    <script>
+        // API基础URL
+        const API_BASE_URL = '/api/jobs';
+        console.log('页面已加载，准备初始化图表...');
+        
+        // 页面加载完成后初始化
+        window.onload = function() {
+            // 延迟加载图表，确保DOM完全渲染
+            setTimeout(() => {
+                loadCharts();
+            }, 100);
+        };
+        
+        // 加载图表数据
+        function loadCharts() {
+            console.log('Fetching data from:', API_BASE_URL);
+            fetch(API_BASE_URL)
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Raw data received:', data);
+                    
+                    // 添加数据类型检查，确保是数组
+                    const jobs = Array.isArray(data) ? data : [];
+                    
+                    console.log('Processed jobs array length:', jobs.length);
+                    
+                    if (jobs.length === 0) {
+                        document.getElementById('companyChartContainer').className = 'empty-data';
+                        document.getElementById('companyChartContainer').textContent = '暂无数据';
+                        document.getElementById('jobChartContainer').className = 'empty-data';
+                        document.getElementById('jobChartContainer').textContent = '暂无数据';
+                        return;
+                    }
+                    
+                    // 处理企业统计数据
+                    const companyData = getCompanyStats(jobs);
+                    if (Object.keys(companyData).length > 0) {
+                        renderCompanyChart(companyData);
+                    } else {
+                        document.getElementById('companyChartContainer').className = 'empty-data';
+                        document.getElementById('companyChartContainer').textContent = '暂无有效企业数据';
+                    }
+                    
+                    // 处理岗位统计数据
+                    const jobData = getJobStats(jobs);
+                    if (Object.keys(jobData).length > 0) {
+                        renderJobChart(jobData);
+                    } else {
+                        document.getElementById('jobChartContainer').className = 'empty-data';
+                        document.getElementById('jobChartContainer').textContent = '暂无有效岗位数据';
+                    }
+                })
+                .catch(error => {
+                    console.error('加载数据失败:', error);
+                    document.getElementById('companyChartContainer').textContent = '数据加载失败';
+                    document.getElementById('jobChartContainer').textContent = '数据加载失败';
+                });
+        }
+        
+        // 获取企业统计数据
+        function getCompanyStats(jobs) {
+            const companyMap = {};
+            
+            jobs.forEach(job => {
+                // 添加调试日志，检查job对象结构
+                console.log('Job data:', job);
+                
+                // 尝试使用不同的字段名映射
+                const companyName = job.companyName || job.company_name || '未知企业';
+                if (companyMap[companyName]) {
+                    companyMap[companyName]++;
+                } else {
+                    companyMap[companyName] = 1;
+                }
+            });
+            
+            console.log('Company stats:', companyMap);
+            return companyMap;
+        }
+        
+        // 获取岗位统计数据
+        function getJobStats(jobs) {
+            const jobMap = {};
+            
+            jobs.forEach(job => {
+                // 尝试使用不同的字段名映射
+                const jobName = job.jobName || job.job_name || '未知岗位';
+                if (jobMap[jobName]) {
+                    jobMap[jobName]++;
+                } else {
+                    jobMap[jobName] = 1;
+                }
+            });
+            
+            console.log('Job stats:', jobMap);
+            return jobMap;
+        }
+        
+        // 移除颜色生成函数，不再需要
+        
+        // 直接显示企业统计数据
+        function renderCompanyChart(companyData) {
+            const container = document.getElementById('companyChartContainer');
+            container.style.display = 'block';
+            container.className = 'stats-container';
+            container.innerHTML = '';
+            
+            let html = '<h3>企业分布统计</h3>';
+            html += '<div class="stats-table">';
+            html += '<table>';
+            html += '<tr><th>企业名称</th><th>岗位数量</th><th>占比</th></tr>';
+            
+            const total = Object.values(companyData).reduce((a, b) => a + b, 0);
+            
+            Object.entries(companyData).forEach(([company, count]) => {
+                const percentage = Math.round((count / total) * 100);
+                html += `<tr><td>${company}</td><td>${count}</td><td>${percentage}%</td></tr>`;
+            });
+            
+            html += '</table>';
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+        
+        // 直接显示岗位统计数据
+        function renderJobChart(jobData) {
+            const container = document.getElementById('jobChartContainer');
+            container.style.display = 'block';
+            container.className = 'stats-container';
+            container.innerHTML = '';
+            
+            let html = '<h3>岗位分布统计</h3>';
+            html += '<div class="stats-table">';
+            html += '<table>';
+            html += '<tr><th>岗位名称</th><th>岗位数量</th><th>占比</th></tr>';
+            
+            const total = Object.values(jobData).reduce((a, b) => a + b, 0);
+            
+            Object.entries(jobData).forEach(([job, count]) => {
+                const percentage = Math.round((count / total) * 100);
+                html += `<tr><td>${job}</td><td>${count}</td><td>${percentage}%</td></tr>`;
+            });
+            
+            html += '</table>';
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+        
+        // 跳转到岗位管理页面
+        function goToJobManagement() {
+            window.location.href = 'index.html';
+        }
+        
+        // 打开关于模态框
+        function openAboutModal() {
+            document.getElementById('aboutModal').style.display = 'flex';
+        }
+        
+        // 关闭关于模态框
+        function closeAboutModal() {
+            document.getElementById('aboutModal').style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭模态框
+        window.onclick = function(event) {
+            const modal = document.getElementById('aboutModal');
+            if (event.target === modal) {
+                closeAboutModal();
+            }
+        }
+    </script>
+</body>
+</html>

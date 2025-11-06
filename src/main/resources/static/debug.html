@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据调试工具</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        button:hover {
+            background-color: #40a9ff;
+        }
+        .section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        h2 {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        pre {
+            background-color: #000;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .stats {
+            background-color: #e6f7ff;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #1890ff;
+            margin-top: 10px;
+        }
+        .field-info {
+            background-color: #fff7e6;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>数据调试工具</h1>
+        <button onclick="testApi()">测试API数据</button>
+        
+        <div class="section">
+            <h2>1. API响应原始数据</h2>
+            <pre id="rawData">等待数据加载...</pre>
+        </div>
+        
+        <div class="section">
+            <h2>2. 数据结构分析</h2>
+            <div id="dataAnalysis">等待分析...</div>
+        </div>
+        
+        <div class="section">
+            <h2>3. 企业统计结果</h2>
+            <pre id="companyStats">等待统计...</pre>
+        </div>
+        
+        <div class="section">
+            <h2>4. 岗位统计结果</h2>
+            <pre id="jobStats">等待统计...</pre>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/jobs';
+        
+        function testApi() {
+            // 显示加载中
+            document.getElementById('rawData').textContent = '正在请求数据...';
+            document.getElementById('dataAnalysis').textContent = '等待分析...';
+            document.getElementById('companyStats').textContent = '等待统计...';
+            document.getElementById('jobStats').textContent = '等待统计...';
+            
+            // 使用axios获取数据（可以更好地处理响应）
+            axios.get(API_URL)
+                .then(function (response) {
+                    console.log('API Response:', response);
+                    
+                    // 显示原始数据
+                    document.getElementById('rawData').textContent = JSON.stringify(response.data, null, 2);
+                    
+                    // 分析数据结构
+                    analyzeDataStructure(response.data);
+                    
+                    // 进行统计
+                    const data = response.data;
+                    if (Array.isArray(data)) {
+                        // 企业统计
+                        const companyMap = {};
+                        data.forEach(job => {
+                            // 检查所有可能的字段名
+                            console.log('Job object keys:', Object.keys(job));
+                            
+                            // 尝试所有可能的字段名映射
+                            let companyName = '未知企业';
+                            if (job.companyName) companyName = job.companyName;
+                            else if (job.company_name) companyName = job.company_name;
+                            else if (job['companyName']) companyName = job['companyName'];
+                            else if (job['company_name']) companyName = job['company_name'];
+                            
+                            companyMap[companyName] = (companyMap[companyName] || 0) + 1;
+                        });
+                        document.getElementById('companyStats').textContent = JSON.stringify(companyMap, null, 2);
+                        
+                        // 岗位统计
+                        const jobMap = {};
+                        data.forEach(job => {
+                            let jobName = '未知岗位';
+                            if (job.jobName) jobName = job.jobName;
+                            else if (job.job_name) jobName = job.job_name;
+                            else if (job['jobName']) jobName = job['jobName'];
+                            else if (job['job_name']) jobName = job['job_name'];
+                            
+                            jobMap[jobName] = (jobMap[jobName] || 0) + 1;
+                        });
+                        document.getElementById('jobStats').textContent = JSON.stringify(jobMap, null, 2);
+                    } else {
+                        document.getElementById('companyStats').textContent = '数据不是数组格式';
+                        document.getElementById('jobStats').textContent = '数据不是数组格式';
+                    }
+                })
+                .catch(function (error) {
+                    console.error('Error:', error);
+                    document.getElementById('rawData').textContent = '请求失败: ' + error.message;
+                    document.getElementById('dataAnalysis').textContent = '分析失败';
+                    document.getElementById('companyStats').textContent = '统计失败';
+                    document.getElementById('jobStats').textContent = '统计失败';
+                });
+        }
+        
+        function analyzeDataStructure(data) {
+            const analysisDiv = document.getElementById('dataAnalysis');
+            let analysisHTML = '';
+            
+            if (Array.isArray(data)) {
+                analysisHTML += `<div class="stats">数据是数组格式，共包含 ${data.length} 条记录</div>`;
+                
+                if (data.length > 0) {
+                    // 分析第一条数据的结构
+                    const firstItem = data[0];
+                    analysisHTML += '<div class="field-info">';
+                    analysisHTML += '<strong>第一条记录的字段信息：</strong><br>';
+                    
+                    if (typeof firstItem === 'object' && firstItem !== null) {
+                        const keys = Object.keys(firstItem);
+                        keys.forEach(key => {
+                            const value = firstItem[key];
+                            const valueType = typeof value;
+                            const valuePreview = valueType === 'string' ? value.substring(0, 50) + (value.length > 50 ? '...' : '') : String(value);
+                            analysisHTML += `- 字段名: <strong>${key}</strong>, 类型: ${valueType}, 值: ${valuePreview}<br>`;
+                        });
+                    } else {
+                        analysisHTML += '第一条记录不是对象格式';
+                    }
+                    analysisHTML += '</div>';
+                    
+                    // 检查是否有companyName或company_name字段
+                    const hasCompanyField = data.some(item => 
+                        item.companyName || item.company_name || item['companyName'] || item['company_name']
+                    );
+                    const hasJobField = data.some(item => 
+                        item.jobName || item.job_name || item['jobName'] || item['job_name']
+                    );
+                    
+                    analysisHTML += `<div class="field-info">`;
+                    analysisHTML += `<strong>字段存在性检查：</strong><br>`;
+                    analysisHTML += `- 包含企业名称字段: ${hasCompanyField ? '是' : '否'}<br>`;
+                    analysisHTML += `- 包含岗位名称字段: ${hasJobField ? '是' : '否'}`;
+                    analysisHTML += `</div>`;
+                }
+            } else {
+                analysisHTML += `<div class="stats">数据不是数组格式，实际类型: ${typeof data}</div>`;
+                analysisHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+            
+            analysisDiv.innerHTML = analysisHTML;
+        }
+        
+        // 页面加载后自动测试
+        window.onload = function() {
+            setTimeout(testApi, 500);
+        };
+    </script>
+</body>
+</html>

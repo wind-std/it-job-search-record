@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT岗位求职记录系统</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            color: #1890ff;
+            border-bottom: 2px solid #1890ff;
+        }
+        .content {
+            display: none;
+        }
+        .content.active {
+            display: block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #fafafa;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 5px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background-color: #1890ff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #40a9ff;
+        }
+        .btn-danger {
+            background-color: #ff4d4f;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #ff7875;
+        }
+        .btn-success {
+            background-color: #52c41a;
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #73d13d;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            flex: 1;
+            min-width: 150px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 {
+            margin: 0;
+        }
+        .close {
+            font-size: 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+        .message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+        .message.success {
+            background-color: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .message.error {
+            background-color: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>IT岗位求职记录系统</h1>
+        
+        <!-- 消息提示框 -->
+        <div id="message" class="message"></div>
+        
+        <!-- 标签页 -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('list')">岗位列表</button>
+            <button class="tab" onclick="switchTab('add')">添加岗位</button>
+        </div>
+        
+        <!-- 岗位列表 -->
+        <div id="list" class="content active">
+            <!-- 搜索栏 -->
+            <div class="search-bar">
+                <input type="text" id="searchCompany" placeholder="企业名称">
+                <input type="text" id="searchJob" placeholder="岗位名称">
+                <input type="text" id="searchSalary" placeholder="薪资">
+                <input type="text" id="searchLocation" placeholder="工作地点">
+                <button class="btn btn-primary" onclick="searchJobs()">搜索</button>
+                <button class="btn" onclick="resetSearch()">重置</button>
+            </div>
+            
+            <!-- 岗位表格 -->
+            <table id="jobTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>企业名称</th>
+                        <th>岗位名称</th>
+                        <th>薪资</th>
+                        <th>工作地点</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="jobTableBody">
+                    <!-- 数据将通过JavaScript动态加载 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 添加岗位 -->
+        <div id="add" class="content">
+            <form id="addForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="companyName">企业名称 *</label>
+                    <input type="text" id="companyName" required>
+                </div>
+                <div class="form-group">
+                    <label for="jobName">岗位名称 *</label>
+                    <input type="text" id="jobName" required>
+                </div>
+                <div class="form-group">
+                    <label for="salary">薪资</label>
+                    <input type="text" id="salary">
+                </div>
+                <div class="form-group">
+                    <label for="location">工作地点</label>
+                    <input type="text" id="location">
+                </div>
+                <div class="form-group">
+                    <label for="requirements">具体要求</label>
+                    <textarea id="requirements"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="description">岗位描述</label>
+                    <textarea id="description"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" onclick="addJob()">添加岗位</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 编辑岗位模态框 -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>编辑岗位</h2>
+                <button class="close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="editForm" onsubmit="return false;">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="editCompanyName">企业名称 *</label>
+                    <input type="text" id="editCompanyName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editJobName">岗位名称 *</label>
+                    <input type="text" id="editJobName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editSalary">薪资</label>
+                    <input type="text" id="editSalary">
+                </div>
+                <div class="form-group">
+                    <label for="editLocation">工作地点</label>
+                    <input type="text" id="editLocation">
+                </div>
+                <div class="form-group">
+                    <label for="editRequirements">具体要求</label>
+                    <textarea id="editRequirements"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editDescription">岗位描述</label>
+                    <textarea id="editDescription"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success" onclick="updateJob()">保存修改</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // API基础URL
+        const API_BASE_URL = '/api/jobs';
+        
+        // 页面加载时获取所有岗位
+        window.onload = function() {
+            loadJobs();
+        };
+        
+        // 切换标签页
+        function switchTab(tabId) {
+            // 隐藏所有内容
+            const contents = document.querySelectorAll('.content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // 取消所有标签激活状态
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // 显示选中的内容
+            document.getElementById(tabId).classList.add('active');
+            
+            // 根据tabId激活对应的标签
+            if (tabId === 'list') {
+                tabs[0].classList.add('active');
+            } else if (tabId === 'add') {
+                tabs[1].classList.add('active');
+            }
+        }
+        
+        // 加载所有岗位
+        function loadJobs() {
+            fetch(API_BASE_URL)
+                .then(response => response.json())
+                .then(data => {
+                    renderJobTable(data);
+                })
+                .catch(error => {
+                    showMessage('加载岗位列表失败', 'error');
+                    console.error('Error loading jobs:', error);
+                });
+        }
+        
+        // 搜索岗位
+        function searchJobs() {
+            const companyName = document.getElementById('searchCompany').value;
+            const jobName = document.getElementById('searchJob').value;
+            const salary = document.getElementById('searchSalary').value;
+            const location = document.getElementById('searchLocation').value;
+            
+            let url = `${API_BASE_URL}/search?`;
+            const params = [];
+            
+            if (companyName) params.push(`companyName=${encodeURIComponent(companyName)}`);
+            if (jobName) params.push(`jobName=${encodeURIComponent(jobName)}`);
+            if (salary) params.push(`salary=${encodeURIComponent(salary)}`);
+            if (location) params.push(`location=${encodeURIComponent(location)}`);
+            
+            url += params.join('&');
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    renderJobTable(data);
+                })
+                .catch(error => {
+                    showMessage('搜索岗位失败', 'error');
+                    console.error('Error searching jobs:', error);
+                });
+        }
+        
+        // 重置搜索
+        function resetSearch() {
+            document.getElementById('searchCompany').value = '';
+            document.getElementById('searchJob').value = '';
+            document.getElementById('searchSalary').value = '';
+            document.getElementById('searchLocation').value = '';
+            loadJobs();
+        }
+        
+        // 渲染岗位表格
+        function renderJobTable(jobs) {
+            const tableBody = document.getElementById('jobTableBody');
+            tableBody.innerHTML = '';
+            
+            if (jobs.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center;">暂无岗位信息</td></tr>';
+                return;
+            }
+            
+            jobs.forEach(job => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${job.id}</td>
+                    <td>${job.companyName}</td>
+                    <td>${job.jobName}</td>
+                    <td>${job.salary || '-'}</td>
+                    <td>${job.location || '-'}</td>
+                    <td>${formatDateTime(job.createTime)}</td>
+                    <td>
+                        <button class="btn btn-success" onclick="editJob(${job.id})")>编辑</button>
+                        <button class="btn btn-danger" onclick="deleteJob(${job.id})")>删除</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 添加岗位
+        function addJob() {
+            const job = {
+                companyName: document.getElementById('companyName').value,
+                jobName: document.getElementById('jobName').value,
+                salary: document.getElementById('salary').value,
+                requirements: document.getElementById('requirements').value,
+                description: document.getElementById('description').value,
+                location: document.getElementById('location').value
+            };
+            
+            fetch(API_BASE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(job)
+            })
+            .then(response => response.text())
+            .then(data => {
+                showMessage(data, 'success');
+                // 清空表单
+                document.getElementById('addForm').reset();
+                // 切换到列表标签页
+                switchTab('list');
+                // 重新加载岗位列表
+                loadJobs();
+            })
+            .catch(error => {
+                showMessage('添加岗位失败', 'error');
+                console.error('Error adding job:', error);
+            });
+        }
+        
+        // 编辑岗位
+        function editJob(id) {
+            fetch(`${API_BASE_URL}/${id}`)
+                .then(response => response.json())
+                .then(job => {
+                    document.getElementById('editId').value = job.id;
+                    document.getElementById('editCompanyName').value = job.companyName;
+                    document.getElementById('editJobName').value = job.jobName;
+                    document.getElementById('editSalary').value = job.salary;
+                    document.getElementById('editLocation').value = job.location;
+                    document.getElementById('editRequirements').value = job.requirements;
+                    document.getElementById('editDescription').value = job.description;
+                    
+                    // 显示编辑模态框
+                    document.getElementById('editModal').style.display = 'flex';
+                })
+                .catch(error => {
+                    showMessage('获取岗位信息失败', 'error');
+                    console.error('Error fetching job:', error);
+                });
+        }
+        
+        // 关闭编辑模态框
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+        
+        // 更新岗位
+        function updateJob() {
+            const id = document.getElementById('editId').value;
+            const job = {
+                id: id,
+                companyName: document.getElementById('editCompanyName').value,
+                jobName: document.getElementById('editJobName').value,
+                salary: document.getElementById('editSalary').value,
+                requirements: document.getElementById('editRequirements').value,
+                description: document.getElementById('editDescription').value,
+                location: document.getElementById('editLocation').value
+            };
+            
+            fetch(API_BASE_URL, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(job)
+            })
+            .then(response => response.text())
+            .then(data => {
+                showMessage(data, 'success');
+                closeEditModal();
+                loadJobs();
+            })
+            .catch(error => {
+                showMessage('更新岗位失败', 'error');
+                console.error('Error updating job:', error);
+            });
+        }
+        
+        // 删除岗位
+        function deleteJob(id) {
+            if (confirm('确定要删除这个岗位吗？')) {
+                fetch(`${API_BASE_URL}/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.text())
+                .then(data => {
+                    showMessage(data, 'success');
+                    loadJobs();
+                })
+                .catch(error => {
+                    showMessage('删除岗位失败', 'error');
+                    console.error('Error deleting job:', error);
+                });
+            }
+        }
+        
+        // 显示消息
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message ' + type;
+            messageDiv.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 格式化日期时间
+        function formatDateTime(dateTimeStr) {
+            if (!dateTimeStr) return '';
+            const date = new Date(dateTimeStr);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>
